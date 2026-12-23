@@ -1,0 +1,23 @@
+CLI
+===
+
+
+Commands
+--------
+.. toctree::
+   :maxdepth: 1
+
+   main
+   schedule
+   datacollection
+   viewfactor
+   merge
+   two_phase
+   breeam
+   abnt
+   postprocess
+   leed
+   translate
+   well
+   mtxop
+   grid
