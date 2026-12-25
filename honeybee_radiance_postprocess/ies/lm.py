@@ -168,15 +168,17 @@ def dynamic_schedule_direct_illuminance(
             array_combinations = np.array(array_list_combinations)
             array_combinations[array_combinations > 0.02] = -np.inf
 
-            grid_comply = np.where(np.all(array_combinations==-np.inf, axis=0))[0]
-            if grid_comply.size != 0:
-                grid_comply = np.array(results.sun_up_hours)[grid_comply]
-                fail_to_comply[grid_info['name']] = \
-                    [int(hoy) for hoy in grid_comply]
-
             array_combinations_filter = np.apply_along_axis(
                 filter_array, 1, array_combinations, occ_mask
             )
+
+            grid_comply = np.where(np.all(array_combinations_filter==-np.inf, axis=0))[0]
+            if grid_comply.size != 0:
+                grid_comply = np.array(results.sun_up_hours)[
+                    np.where(occ_mask)[0][grid_comply]]
+                fail_to_comply[grid_info['name']] = \
+                    [int(hoy) for hoy in grid_comply]
+
             max_indices = array_combinations_filter.argmax(axis=0)
             # select the combination for each hour
             max_indices = max_indices.tolist()

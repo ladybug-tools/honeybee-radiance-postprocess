@@ -4,7 +4,19 @@ import json
 
 from ladybug.futil import nukedir
 from honeybee_radiance_postprocess.results.annual_daylight import AnnualDaylight
-from honeybee_radiance_postprocess.leed.leed import leed_option_one
+from honeybee_radiance_postprocess.ies.lm import dynamic_schedule_direct_illuminance
+from honeybee_radiance_postprocess.leed.leed import leed_option_one, leed_states_schedule
+
+
+def test_two_percent_rule_fails_only_in_occupied_hours():
+    folder = './tests/assets/leed/with_shade_transmittance/results'
+    for function in (leed_states_schedule, dynamic_schedule_direct_illuminance):
+        fail_to_comply = function(
+            AnnualDaylight(folder), shade_transmittance=0.05)[1]
+        # the occupancy schedule is 8 am to 6 pm
+        assert [len(hoys) for hoys in fail_to_comply.values()] == [912, 840]
+        assert all(8 <= hoy % 24 < 18
+                   for hoys in fail_to_comply.values() for hoy in hoys)
 
 
 def test_results_leed_option_one_with_shade_transmittance():
