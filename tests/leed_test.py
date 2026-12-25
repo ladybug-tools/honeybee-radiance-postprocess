@@ -35,3 +35,10 @@ def test_results_leed_option_one_with_states():
     leed_option_one(results, use_states=True, sub_folder=target_folder)
     assert target_folder.is_dir()
     nukedir(target_folder, True)
+
+
+def test_leed_option_one_sda_blinds_down():
+    folder = './tests/assets/leed/with_states/results'
+    summary_grid = leed_option_one(AnnualDaylight(folder), use_states=True)[1]
+    # with all blinds down, no sensor gets 300 lux for 50% of the hours
+    assert summary_grid['TestRoom_1']['sda_blinds_down'] == 0

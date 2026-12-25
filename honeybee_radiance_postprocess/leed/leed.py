@@ -607,7 +607,6 @@ def leed_option_one(
                         grid_info, light_path, state=1, res_type='total')
                     array_filter = filter_array2d(array_blinds_down, occ_mask)
                     arrays_blinds_down.append(array_filter)
-                    arrays_blinds_down.append(array_filter)
                 else:
                     static_array = results._get_array(
                         grid_info, light_path, state=0, res_type='total')
