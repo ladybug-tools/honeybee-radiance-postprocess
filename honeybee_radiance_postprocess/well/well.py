@@ -389,8 +389,9 @@ def well_annual_daylight(
         array = results._array_from_states(
             grid_info, res_type='total', zero_array=True)
         if np.any(array):
+            # en17037_to_folder has set the schedule to the daylight hours
             array = np.apply_along_axis(
-                filter_array, 1, array, occ_mask)
+                filter_array, 1, array, results.occ_mask)
         l01_grid_da_target = da_array2d(array, total_occ=4380, threshold=well_version['L01']['EN 17037']['target_illuminance'])
         l01_combined_da_target.append(l01_grid_da_target >= well_version['L01']['EN 17037']['daylit_hours'])
 
