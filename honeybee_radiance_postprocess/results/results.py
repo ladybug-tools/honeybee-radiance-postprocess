@@ -432,9 +432,9 @@ class Results(_ResultsFolder):
 
         pit_values = []
         for grid_info in grids_info:
-            if idx:
+            if idx is not None:
                 array = self._array_from_states(
-                    grid_info, states=states, res_type=res_type)
+                    grid_info, states=states, res_type=res_type, zero_array=True)
                 pit_values.append(array[:, idx])
             else:
                 # datetime not in sun up hours, add zeros
@@ -741,7 +741,7 @@ class Results(_ResultsFolder):
             else:
                 results = np.zeros(grid_info['count'])
             peak_values.append(results)
-            if max_i:
+            if max_i is not None:
                 max_hoys.append(filt_suh[max_i])
             else:
                 max_hoys.append(None)

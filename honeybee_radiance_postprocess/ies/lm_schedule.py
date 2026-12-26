@@ -59,7 +59,7 @@ def shd_trans_schedule_descending(
         0, (np.arange(full_direct_sum.shape[1]), combinations)
     )
 
-    if np.any(above_2_indices):
+    if above_2_indices.size != 0:
         # There are hours where the percentage of floor area is > 2%.
         for idx, lp in enumerate(light_paths):
             # Take column. For each iteration it will take the next column
@@ -94,7 +94,7 @@ def shd_trans_schedule_descending(
             above_2_indices = np.where(direct_pct_above > 0.02)[0]
 
             # Break if there are no hours above 2%.
-            if not np.any(above_2_indices):
+            if above_2_indices.size == 0:
                 break
 
             # Update variables for the next iteration.
@@ -103,7 +103,7 @@ def shd_trans_schedule_descending(
             thresh = np.take(thresh, above_2_indices, axis=1)
             sort_thresh = np.take(sort_thresh, above_2_indices, axis=0)
 
-        if np.any(above_2_indices):
+        if above_2_indices.size != 0:
             # There are hours not complying with the 2% rule.
             previous_indices = []
             previous_combination = []
@@ -228,7 +228,7 @@ def states_schedule_descending(
             axis=0) / grid_count
         final_indices_above_2_percent = np.where(
             final_percentage_sensors_summed > 0.02)[0]
-        if np.any(final_indices_above_2_percent):
+        if final_indices_above_2_percent.size != 0:
             sun_up_hours_indices = np.where(occ_mask == 1)[0][
                 final_indices_above_2_percent]
             grid_comply = np.array(results.sun_up_hours)[sun_up_hours_indices]

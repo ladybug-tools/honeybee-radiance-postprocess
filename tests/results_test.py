@@ -1,4 +1,5 @@
 """Test Results class."""
+import json
 from pathlib import Path
 import numpy as np
 
@@ -140,6 +141,30 @@ def test_results_sample_peak_values_to_folder():
     peak_values_folder = Path(target_folder, 'peak_values')
     assert peak_values_folder.is_dir()
     nukedir(target_folder, True)
+
+
+def test_results_first_sun_up_hour():
+    results = AnnualDaylight('./tests/assets/leed/with_states/results')
+    first_hoy = results.sun_up_hours[0]
+    values, grids_info = results.point_in_time(float(first_hoy))
+    for value, grid_info in zip(values, grids_info):
+        array = results._array_from_states(grid_info)
+        np.testing.assert_array_equal(value, array[:, 0])
+    # both grids get more light at 4115 than at 4116
+    _, max_hoys, _ = results.peak_values(hoys=[4115, 4116], coincident=True)
+    assert max_hoys == [4115, 4115]
+
+
+def test_results_point_in_time_all_zero_grid(tmp_path):
+    (tmp_path / 'grids_info.json').write_text(json.dumps([{
+        'full_id': 'g', 'name': 'g', 'count': 2,
+        'light_path': [['__static_apertures__']]}]))
+    (tmp_path / 'sun-up-hours.txt').write_text('8.5\n9.5')
+    folder = tmp_path / '__static_apertures__' / 'default' / 'total'
+    folder.mkdir(parents=True)
+    np.save(folder / 'g.npy', np.zeros((2, 2), np.float32))
+    values, _ = AnnualDaylight(tmp_path).point_in_time(9.0)
+    np.testing.assert_array_equal(values[0], [0, 0])
 
 
 def test_results_sample_annual_data():
