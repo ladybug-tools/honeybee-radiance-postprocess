@@ -392,7 +392,7 @@ class Results(_ResultsFolder):
             array = self._array_from_states(grid_info, states=states, res_type=res_type)
             if np.any(array):
                 array_filter = filter_array2d(array, mask=mask)
-                array_total = array_filter.sum(axis=1)
+                array_total = array_filter.sum(axis=1, dtype=np.float32)
             else:
                 array_total = np.zeros(grid_info['count'])
             total.append(array_total)
@@ -727,7 +727,10 @@ class Results(_ResultsFolder):
         """
         grids_info = self._filter_grids(grids_filter=grids_filter)
         mask = hoys_mask(self.sun_up_hours, hoys)
-        filt_suh = hoys if len(hoys) != 0 else self.sun_up_hours
+        # the columns of the filtered array are the selected sun up hours
+        filt_suh = self.sun_up_hours
+        if len(hoys) != 0:
+            filt_suh = np.array(self.sun_up_hours)[mask].tolist()
 
         peak_values = []
         max_hoys = []

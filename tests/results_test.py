@@ -1,6 +1,7 @@
 """Test Results class."""
 from pathlib import Path
 import numpy as np
+import pytest
 
 from ladybug.futil import nukedir
 from honeybee_radiance_postprocess.results.results import Results
@@ -110,6 +111,28 @@ def test_results_sample_average_values_to_folder():
     average_values_folder = Path(target_folder, 'average_values')
     assert average_values_folder.is_dir()
     nukedir(target_folder, True)
+
+
+@pytest.mark.parametrize('folder, hoys, expected', [
+    # 24 hours of one day, including sun down hours, in reverse order
+    ('with_shade_transmittance', list(range(4127, 4103, -1)), [4115, 4117]),
+    # float16 results with sums above the float16 maximum of 65504
+    ('with_states', [], [2963, 3565]),
+])
+def test_results_peak_values_coincident_hour(folder, hoys, expected):
+    results = AnnualDaylight(f'./tests/assets/leed/{folder}/results')
+    _, max_hoys, _ = results.peak_values(hoys=hoys, coincident=True)
+    assert max_hoys == expected
+
+
+def test_results_total_float16():
+    results = AnnualDaylight('./tests/assets/leed/with_states/results')
+    total, grids_info = results.total()
+    for values, grid_info in zip(total, grids_info):
+        array = results._array_from_states(grid_info)
+        assert array.dtype == np.float16
+        np.testing.assert_allclose(
+            values, array.sum(axis=1, dtype=np.float64), rtol=1e-5)
 
 
 def test_results_sample_median_values_to_folder():

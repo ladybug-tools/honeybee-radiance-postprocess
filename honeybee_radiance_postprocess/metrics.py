@@ -458,7 +458,7 @@ def peak_values_array2d(
 
     max_i = None
     if coincident:
-        array_summed = array.sum(axis=0)
+        array_summed = array.sum(axis=0, dtype=np.float32)
         if np.any(array_summed):
             max_i = np.argmax(array_summed)
             peak_values = array[:, max_i]
